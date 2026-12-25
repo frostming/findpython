@@ -9,7 +9,7 @@ from pathlib import Path
 
 from packaging.version import InvalidVersion, Version
 
-from findpython.utils import get_binary_hash
+from findpython.utils import get_binary_hash, is_store_placeholder
 
 logger = logging.getLogger("findpython")
 GET_VERSION_TIMEOUT = float(os.environ.get("FINDPYTHON_GET_VERSION_TIMEOUT", 5))
@@ -19,6 +19,9 @@ GET_VERSION_TIMEOUT = float(os.environ.get("FINDPYTHON_GET_VERSION_TIMEOUT", 5))
 def _run_script(executable: str, script: str, timeout: float | None = None) -> str:
     """Run a script and return the output."""
     command = [executable, "-Ic", script]
+    if is_store_placeholder(executable):
+        # Windows can hang when it starts one, and then the timeout doesn't help.
+        raise subprocess.CalledProcessError(9009, command)
     logger.debug("Running script: %s", command)
     return subprocess.run(
         command,

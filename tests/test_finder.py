@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from packaging.version import Version
@@ -71,6 +72,19 @@ def test_find_python_exclude_invalid(mocked_python, tmp_path):
     all_pythons = finder.find_all()
     assert len(all_pythons) == 3
     assert python not in all_pythons
+
+
+def test_find_python_does_not_start_store_placeholder(
+    mocked_python, tmp_path, monkeypatch
+):
+    python = mocked_python.add_python(tmp_path / "python3.10")
+    run = Mock(side_effect=OSError)
+    monkeypatch.setattr("findpython.python.is_store_placeholder", lambda path: True)
+    monkeypatch.setattr("findpython.python.subprocess.run", run)
+    all_pythons = Finder().find_all()
+    assert len(all_pythons) == 3
+    assert python not in all_pythons
+    run.assert_not_called()
 
 
 def test_find_python_deduplicate_same_file(mocked_python, tmp_path, switch):

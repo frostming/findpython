@@ -4,6 +4,7 @@ import errno
 import hashlib
 import os
 import re
+import stat
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -108,6 +109,58 @@ def path_is_python(path: Path) -> bool:
     :rtype: bool
     """
     return looks_like_python(path.name) and path_is_known_executable(path)
+
+
+def is_store_placeholder(path: str) -> bool:
+    """
+    Determine whether the supplied path only offers to install Python.
+
+    Windows has a python.exe and a python3.exe that lead to the Microsoft Store.
+    The Python from the Store and the Python install manager replace them with files
+    of the same kind, so look at the program that is behind the file.
+
+    :param str path: The path to an executable.
+    :return: Whether the provided path is such a placeholder.
+    :rtype: bool
+    """
+    if sys.platform != "win32":
+        return False
+    try:
+        if os.lstat(path).st_reparse_tag != stat.IO_REPARSE_TAG_APPEXECLINK:
+            return False
+    except OSError:
+        return False
+
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32")
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    handle = kernel32.CreateFileW(
+        path,
+        0,  # No access to the content is needed
+        0x7,  # FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+        None,
+        3,  # OPEN_EXISTING
+        0x00200000,  # FILE_FLAG_OPEN_REPARSE_POINT
+        None,
+    )
+    if handle == wintypes.HANDLE(-1).value:
+        return False
+    data = ctypes.create_string_buffer(16 * 1024)  # The maximum size
+    size = wintypes.DWORD()
+    kernel32.DeviceIoControl(
+        wintypes.HANDLE(handle),
+        0x000900A8,  # FSCTL_GET_REPARSE_POINT
+        None,
+        0,
+        data,
+        len(data),
+        ctypes.byref(size),
+        None,
+    )
+    kernel32.CloseHandle(wintypes.HANDLE(handle))
+    return "AppInstallerPythonRedirector.exe".encode("utf-16-le") in data.raw
 
 
 @lru_cache(maxsize=1024)
