@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from packaging.version import Version
@@ -84,6 +85,15 @@ def test_find_python_deduplicate_same_file(mocked_python, tmp_path, switch):
     all_pythons = finder.find_all()
     assert len(all_pythons) == (3 if switch else 4)
     assert (new_python in all_pythons) is not switch
+
+
+def test_find_python_deduplicate_same_file_unreadable(
+    mocked_python, tmp_path, monkeypatch
+):
+    python = mocked_python.versions[tmp_path / "python3.9"]
+    monkeypatch.setattr(python, "binary_hash", Mock(side_effect=OSError))
+    all_pythons = Finder(no_same_file=True).find_all()
+    assert python in all_pythons
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Not supported on Windows")
