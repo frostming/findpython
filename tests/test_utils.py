@@ -1,6 +1,10 @@
+import os
+import sys
+from pathlib import Path
+
 import pytest
 
-from findpython.utils import WINDOWS, looks_like_python
+from findpython.utils import WINDOWS, is_store_placeholder, looks_like_python
 
 matrix = [
     ("python", True),
@@ -25,3 +29,21 @@ matrix = [
 @pytest.mark.parametrize("name, expected", matrix)
 def test_looks_like_python(name, expected):
     assert looks_like_python(name) == expected
+
+
+# Windows usually has this directory, also if WindowsApps itself has a real python.exe
+APP_INSTALLER = Path(
+    os.getenv("LOCALAPPDATA", ""),
+    "Microsoft/WindowsApps/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe",
+)
+
+
+@pytest.mark.skipif(not APP_INSTALLER.exists(), reason="App Installer isn't installed")
+@pytest.mark.parametrize("name, expected", [("python.exe", True), ("winget.exe", False)])
+def test_is_store_placeholder(name, expected):
+    assert is_store_placeholder(str(APP_INSTALLER / name)) == expected
+
+
+def test_is_not_store_placeholder(tmp_path):
+    assert not is_store_placeholder(sys.executable)
+    assert not is_store_placeholder(str(tmp_path / "missing.exe"))
