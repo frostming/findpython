@@ -184,7 +184,10 @@ class Finder:
             if self.no_same_interpreter:
                 return python_version.interpreter.as_posix()
             if self.no_same_file:
-                return python_version.binary_hash()
+                try:
+                    return python_version.binary_hash()
+                except OSError:  # Windows can't open the files in WindowsApps
+                    pass
             return python_version.executable.as_posix()
 
         def sort_key(python_version: PythonVersion) -> tuple[int, int, int]:

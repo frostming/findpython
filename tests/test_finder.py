@@ -100,6 +100,15 @@ def test_find_python_deduplicate_same_file(mocked_python, tmp_path, switch):
     assert (new_python in all_pythons) is not switch
 
 
+def test_find_python_deduplicate_same_file_unreadable(
+    mocked_python, tmp_path, monkeypatch
+):
+    python = mocked_python.versions[tmp_path / "python3.9"]
+    monkeypatch.setattr(python, "binary_hash", Mock(side_effect=OSError))
+    all_pythons = Finder(no_same_file=True).find_all()
+    assert python in all_pythons
+
+
 @pytest.mark.skipif(os.name == "nt", reason="Not supported on Windows")
 def test_find_python_deduplicate_symlinks(mocked_python, tmp_path):
     python = mocked_python.add_python(tmp_path / "python3.9", "3.9.0")
