@@ -82,7 +82,9 @@ FindPython finds Python from the following places:
 -   pyenv install root
 -   asdf python install root
 -   [rye](https://rye-up.com) toolchain install root
--   [uv](https://docs.astral.sh/uv/) toolchain install root
+-   [uv](https://docs.astral.sh/uv/) toolchain install root (XDG data directory on
+    Unix, including macOS; roaming `uv/data` on Windows). Set
+    `UV_PYTHON_INSTALL_DIR` to use a custom installation directory.
 -   `/Library/Frameworks/Python.framework/Versions` (MacOS)
 -   Windows registry (Windows only)
 

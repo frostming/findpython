@@ -1,4 +1,3 @@
-import platform
 import stat
 import sys
 from pathlib import Path
@@ -98,10 +97,7 @@ def test_find_python_from_rye_provider(mocked_python, tmp_path, monkeypatch):
 
 
 def test_find_python_from_uv_provider(mocked_python, tmp_path, monkeypatch):
-    if platform.system() == "Linux" or platform.system() == "SunOS":
-        python_root = tmp_path / ".local/share/uv/python"
-    else:  # macos
-        python_root = tmp_path / "Library/Application Support/uv/python"
+    python_root = tmp_path / ".local/share/uv/python"
     python310 = mocked_python.add_python(
         python_root / "cpython@3.10.9/install/bin/python3", "3.10.9"
     )
