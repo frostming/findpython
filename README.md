@@ -54,7 +54,8 @@ pip install findpython
 In addition, FindPython provides a CLI interface to find python versions:
 
 ```
-usage: findpython [-h] [-V] [-a] [--resolve-symlink] [-v] [--no-same-file] [--no-same-python] [--providers PROVIDERS]
+usage: findpython [-h] [-V] [-a] [--path] [--resolve-symlink] [-v] [--no-same-file] [--no-same-python] [--pre]
+                  [--providers PROVIDERS]
                   [version_spec]
 
 A utility to find python versions on your system
@@ -66,10 +67,12 @@ options:
   -h, --help            show this help message and exit
   -V, --version         show program's version number and exit
   -a, --all             Show all matching python versions
+  --path                Show the path of the python
   --resolve-symlink     Resolve all symlinks
   -v, --verbose         Verbose output
   --no-same-file        Eliminate the duplicated results with the same file contents
   --no-same-python      Eliminate the duplicated results with the same sys.executable
+  --pre, --prereleases  Allow prereleases
   --providers PROVIDERS
                         Select provider(s) to use
 ```
